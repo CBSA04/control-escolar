@@ -1,4 +1,441 @@
-{% extends 'base.html' %}{% block titulo %}Horarios{% endblock %}{% block encabezado %}{% endblock %}{% block contenido %}<div class="school-page"><div class="school-header"><div><span class="form-eyebrow">ORGANIZACIÓN SEMANAL</span><h1>Horarios de clase</h1><p>Consulta los bloques por alumno, docente, aula o periodo escolar.</p></div><a class="btn btn-primary" href="{% url 'crearHorario' %}{% if grupo_id %}?grupo={{ grupo_id }}{% endif %}">Agregar bloque →</a></div>
-<div class="evaluation-policy"><strong>Agenda sin cruces</strong><p>El sistema comprueba aula, docente y alumnos inscritos, incluso entre periodos con fechas coincidentes. Las tutorías programadas también reservan tiempo. Los grupos sin bloques todavía tienen horario pendiente.</p></div>
-<form class="school-filters" method="get" role="search">{% if grupo_id %}<input type="hidden" name="grupo" value="{{ grupo_id }}">{% endif %}<div><label for="agenda-q" class="form-label">Grupo o materia</label><input class="form-control" name="q" id="agenda-q" value="{{ q }}" placeholder="Buscar grupo o materia"></div><div><label for="agenda-periodo" class="form-label">Periodo</label><select class="form-select" name="periodo" id="agenda-periodo"><option value="">Todos</option>{% for periodo in periodos %}<option value="{{ periodo.pk }}" {% if periodo_id == periodo.pk|stringformat:'s' %}selected{% endif %}>{{ periodo.nombre }}</option>{% endfor %}</select></div><div><label for="agenda-docente" class="form-label">Docente</label><select class="form-select" name="docente" id="agenda-docente"><option value="">Todos</option>{% for docente in docentes %}<option value="{{ docente.pk }}" {% if docente_id == docente.pk|stringformat:'s' %}selected{% endif %}>{{ docente.nombre }}</option>{% endfor %}</select></div><div><label for="agenda-aula" class="form-label">Aula</label><select class="form-select" name="aula" id="agenda-aula"><option value="">Todas</option>{% for aula in aulas %}<option value="{{ aula.pk }}" {% if aula_id == aula.pk|stringformat:'s' %}selected{% endif %}>{{ aula.nombre }}</option>{% endfor %}</select></div><div><label for="agenda-alumno" class="form-label">Alumno</label><select class="form-select" name="alumno" id="agenda-alumno"><option value="">Todos</option>{% for alumno in alumnos %}<option value="{{ alumno.pk }}" {% if alumno_id == alumno.pk|stringformat:'s' %}selected{% endif %}>{{ alumno }}</option>{% endfor %}</select></div><button class="btn btn-primary">Consultar</button><a href="{% url 'homeHorarios' %}">Limpiar</a></form>
-<div class="school-panel"><p class="small text-muted">{{ pagina.paginator.count }} bloque{{ pagina.paginator.count|pluralize }} de clase</p><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Día y hora</th><th>Materia y grupo</th><th>Docente</th><th>Aula</th><th>Periodo</th><th>Opciones</th></tr></thead><tbody>{% for bloque in pagina %}<tr><td class="text-nowrap"><span class="school-badge">{{ bloque.get_dia_display }}</span><div class="schedule-time">{{ bloque.hora_inicio|time:'H:i' }}–{{ bloque.hora_fin|time:'H:i' }}</div></td><td>{{ bloque.grupo.materia.nombre }}<div class="small text-muted">{{ bloque.grupo.nombre }}</div></td><td>{{ bloque.grupo.docente.nombre }}</td><td>{{ bloque.grupo.aula.nombre }}<div class="small text-muted">Edificio {{ bloque.grupo.aula.edificio }}</div></td><td>{{ bloque.grupo.periodo.nombre }}<div class="small text-muted">{{ bloque.grupo.periodo.fecha_inicio|date:'d/m/Y' }}–{{ bloque.grupo.periodo.fecha_fin|date:'d/m/Y' }}</div></td><td class="text-nowrap"><a class="btn btn-sm btn-secondary" href="{% url 'editarHorario' bloque.pk %}">Editar</a> <a class="btn btn-sm btn-outline-danger" href="{% url 'eliminarHorario' bloque.pk %}">Eliminar</a></td></tr>{% empty %}<tr><td colspan="6" class="text-center py-4">No hay bloques con estos filtros. <a href="{% url 'crearHorario' %}">Agregar un horario</a></td></tr>{% endfor %}</tbody></table></div>{% include 'paginacionEscolar.html' %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block titulo %}Horarios{% endblock %}
+{% block encabezado %}{% endblock %}
+
+{% block contenido %}
+
+<style>
+    .weekly-agenda {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(160px, 1fr));
+        gap: 12px;
+        overflow-x: auto;
+        padding: 12px 0;
+    }
+
+    .weekly-day {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        min-height: 180px;
+        overflow: hidden;
+    }
+
+    .weekly-day-title {
+        background: #1e3a5f;
+        color: #ffffff;
+        padding: 12px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .weekly-block {
+        background: #ffffff;
+        border-left: 4px solid #2563eb;
+        border-radius: 6px;
+        margin: 10px;
+        padding: 12px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+        color: #1e293b;
+    }
+
+    .weekly-time {
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: bold;
+        margin-bottom: 6px;
+    }
+
+    .weekly-subject {
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .weekly-detail {
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 3px;
+    }
+
+    .weekly-empty {
+        text-align: center;
+        color: #64748b;
+        font-size: 13px;
+        padding: 25px 10px;
+    }
+</style>
+
+<div class="school-page">
+
+    <div class="school-header">
+        <div>
+            <span class="form-eyebrow">
+                ORGANIZACIÓN SEMANAL
+            </span>
+
+            <h1>Horarios de clase</h1>
+
+            <p>
+                Consulta los bloques por alumno, docente,
+                grupo, aula o periodo escolar.
+            </p>
+        </div>
+
+        <a class="btn btn-primary"
+           href="{% url 'crearHorario' %}{% if grupo_id %}?grupo={{ grupo_id }}{% endif %}">
+            Agregar bloque →
+        </a>
+    </div>
+
+    <div class="evaluation-policy">
+        <strong>Agenda sin cruces</strong>
+
+        <p>
+            El sistema comprueba aula, docente y alumnos inscritos,
+            incluso entre periodos con fechas coincidentes.
+            Las tutorías programadas también reservan tiempo.
+            Los grupos sin bloques todavía tienen horario pendiente.
+        </p>
+    </div>
+
+    <!-- Filtros de horarios -->
+
+    <form class="school-filters" method="get" role="search">
+
+        <div>
+            <label for="agenda-q" class="form-label">
+                Grupo o materia
+            </label>
+
+            <input class="form-control"
+                   name="q"
+                   id="agenda-q"
+                   value="{{ q }}"
+                   placeholder="Buscar grupo o materia">
+        </div>
+
+        <div>
+            <label for="agenda-grupo" class="form-label">
+                Grupo
+            </label>
+
+            <select class="form-select"
+                    name="grupo"
+                    id="agenda-grupo">
+
+                <option value="">Todos</option>
+
+                {% for grupo in grupos %}
+                    <option value="{{ grupo.pk }}"
+                        {% if grupo_id == grupo.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+                        {{ grupo.nombre }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label for="agenda-periodo" class="form-label">
+                Periodo
+            </label>
+
+            <select class="form-select"
+                    name="periodo"
+                    id="agenda-periodo">
+
+                <option value="">Todos</option>
+
+                {% for periodo in periodos %}
+                    <option value="{{ periodo.pk }}"
+                        {% if periodo_id == periodo.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+                        {{ periodo.nombre }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label for="agenda-docente" class="form-label">
+                Docente
+            </label>
+
+            <select class="form-select"
+                    name="docente"
+                    id="agenda-docente">
+
+                <option value="">Todos</option>
+
+                {% for docente in docentes %}
+                    <option value="{{ docente.pk }}"
+                        {% if docente_id == docente.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+                        {{ docente.nombre }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label for="agenda-aula" class="form-label">
+                Aula
+            </label>
+
+            <select class="form-select"
+                    name="aula"
+                    id="agenda-aula">
+
+                <option value="">Todas</option>
+
+                {% for aula in aulas %}
+                    <option value="{{ aula.pk }}"
+                        {% if aula_id == aula.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+                        {{ aula.nombre }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <div>
+            <label for="agenda-alumno" class="form-label">
+                Alumno
+            </label>
+
+            <select class="form-select"
+                    name="alumno"
+                    id="agenda-alumno">
+
+                <option value="">Todos</option>
+
+                {% for alumno in alumnos %}
+                    <option value="{{ alumno.pk }}"
+                        {% if alumno_id == alumno.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+                        {{ alumno }}
+                    </option>
+                {% endfor %}
+
+            </select>
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Consultar
+        </button>
+
+        <a href="{% url 'homeHorarios' %}">
+            Limpiar
+        </a>
+
+    </form>
+
+    <!-- Nueva vista semanal -->
+
+    <div class="school-panel">
+
+        <h2>Vista semanal de horarios</h2>
+
+        <p class="small text-muted">
+            Consulta las clases organizadas por día y hora.
+        </p>
+
+        {% if pagina.paginator.count == 0 %}
+            <div class="alert alert-info">
+                No hay horarios registrados para los filtros
+                seleccionados.
+            </div>
+        {% endif %}
+
+        <div class="weekly-agenda">
+
+            {% for dia in semana %}
+
+                <div class="weekly-day">
+
+                    <div class="weekly-day-title">
+                        {{ dia.nombre }}
+                    </div>
+
+                    {% for bloque in dia.bloques %}
+
+                        <div class="weekly-block">
+
+                            <div class="weekly-time">
+                                {{ bloque.hora_inicio|time:'H:i' }}
+                                –
+                                {{ bloque.hora_fin|time:'H:i' }}
+                            </div>
+
+                            <div class="weekly-subject">
+                                {{ bloque.grupo.materia.nombre }}
+                            </div>
+
+                            <div class="weekly-detail">
+                                <strong>Grupo:</strong>
+                                {{ bloque.grupo.nombre }}
+                            </div>
+
+                            <div class="weekly-detail">
+                                <strong>Docente:</strong>
+                                {{ bloque.grupo.docente.nombre }}
+                            </div>
+
+                            <div class="weekly-detail">
+                                <strong>Aula:</strong>
+                                {{ bloque.grupo.aula.nombre }}
+                            </div>
+
+                            <div class="weekly-detail">
+                                <strong>Periodo:</strong>
+                                {{ bloque.grupo.periodo.nombre }}
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <div class="weekly-empty">
+                            Sin clases programadas
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <!-- Tabla original de horarios -->
+
+    <div class="school-panel">
+
+        <h2>Listado de horarios</h2>
+
+        <p class="small text-muted">
+            {{ pagina.paginator.count }}
+            bloque{{ pagina.paginator.count|pluralize }} de clase
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Día y hora</th>
+                        <th>Materia y grupo</th>
+                        <th>Docente</th>
+                        <th>Aula</th>
+                        <th>Periodo</th>
+                        <th>Opciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bloque in pagina %}
+
+                        <tr>
+
+                            <td class="text-nowrap">
+
+                                <span class="school-badge">
+                                    {{ bloque.get_dia_display }}
+                                </span>
+
+                                <div class="schedule-time">
+                                    {{ bloque.hora_inicio|time:'H:i' }}
+                                    –
+                                    {{ bloque.hora_fin|time:'H:i' }}
+                                </div>
+
+                            </td>
+
+                            <td>
+                                {{ bloque.grupo.materia.nombre }}
+
+                                <div class="small text-muted">
+                                    {{ bloque.grupo.nombre }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ bloque.grupo.docente.nombre }}
+                            </td>
+
+                            <td>
+                                {{ bloque.grupo.aula.nombre }}
+
+                                <div class="small text-muted">
+                                    Edificio
+                                    {{ bloque.grupo.aula.edificio }}
+                                </div>
+                            </td>
+
+                            <td>
+                                {{ bloque.grupo.periodo.nombre }}
+
+                                <div class="small text-muted">
+                                    {{ bloque.grupo.periodo.fecha_inicio|date:'d/m/Y' }}
+                                    –
+                                    {{ bloque.grupo.periodo.fecha_fin|date:'d/m/Y' }}
+                                </div>
+                            </td>
+
+                            <td class="text-nowrap">
+
+                                <a class="btn btn-sm btn-secondary"
+                                   href="{% url 'editarHorario' bloque.pk %}">
+                                    Editar
+                                </a>
+
+                                <a class="btn btn-sm btn-outline-danger"
+                                   href="{% url 'eliminarHorario' bloque.pk %}">
+                                    Eliminar
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6" class="text-center py-4">
+                                No hay bloques con estos filtros.
+
+                                <a href="{% url 'crearHorario' %}">
+                                    Agregar un horario
+                                </a>
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% include 'paginacionEscolar.html' %}
+
+    </div>
+
+</div>
+
+{% endblock %}

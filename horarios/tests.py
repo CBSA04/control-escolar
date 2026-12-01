@@ -149,3 +149,86 @@ class HorariosTests(TestCase):
         self.periodo.save()
         with self.assertRaisesMessage(ValidationError, 'día elegido'):
             guardar_horario(self.bloque())
+
+    def test_vista_semanal_varios_bloques(self):
+        guardar_horario(self.bloque())
+
+        guardar_horario(
+            self.bloque(inicio=time(11), fin=time(12))
+        )
+
+        guardar_horario(self.bloque(dia=2))
+
+        response = self.client.get(reverse('homeHorarios'))
+
+        self.assertEqual(response.status_code, 200)
+
+        semana = response.context['semana']
+
+        self.assertEqual(len(semana), 7)
+        self.assertEqual(len(semana[0]['bloques']), 2)
+        self.assertEqual(len(semana[1]['bloques']), 1)
+
+    def test_vista_semanal_sin_horarios(self):
+        response = self.client.get(
+            reverse('homeHorarios'),
+            {'grupo': self.grupo1.pk}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'No hay horarios registrados'
+        )
+
+    def test_vista_semanal_filtro_grupo(self):
+        guardar_horario(self.bloque())
+        guardar_horario(self.bloque(self.grupo2))
+
+        response = self.client.get(
+            reverse('homeHorarios'),
+            {'grupo': self.grupo1.pk}
+        )
+
+        semana = response.context['semana']
+
+        self.assertEqual(len(semana[0]['bloques']), 1)
+
+        self.assertEqual(
+            semana[0]['bloques'][0].grupo_id,
+            self.grupo1.pk
+        )
+
+    def test_vista_semanal_filtro_docente(self):
+        guardar_horario(self.bloque())
+        guardar_horario(self.bloque(self.grupo2))
+
+        response = self.client.get(
+            reverse('homeHorarios'),
+            {'docente': self.docente1.pk}
+        )
+
+        semana = response.context['semana']
+
+        self.assertEqual(len(semana[0]['bloques']), 1)
+
+    def test_vista_semanal_filtro_alumno(self):
+        guardar_horario(self.bloque())
+        guardar_horario(self.bloque(self.grupo2))
+
+        inscribir(self.alumno1.pk, self.grupo1.pk)
+
+        response = self.client.get(
+            reverse('homeHorarios'),
+            {'alumno': self.alumno1.pk}
+        )
+
+        semana = response.context['semana']
+
+        self.assertEqual(len(semana[0]['bloques']), 1)
+
+        self.assertEqual(
+            semana[0]['bloques'][0].grupo_id,
+            self.grupo1.pk
+        )
