@@ -1,0 +1,49 @@
+ALUMNOS E INSCRIPCIONES
+
+Abre http://127.0.0.1:8000/inscripcion/homeInscripcion/
+También puedes entrar desde Alumnos o Inscripciones en el menú lateral.
+
+1. Agrega un alumno con matrícula única, nombre, apellidos, plan, semestre y estado.
+   Correo y teléfono son opcionales. La carrera se determina por el plan elegido.
+2. Abre su ficha y presiona Inscribir a grupo.
+3. Elige un grupo disponible y confirma. Se comprueban el estado activo del alumno,
+   el periodo, el plan de la materia, el cupo y las inscripciones duplicadas.
+4. Consulta las inscripciones desde la ficha o el listado general. Los filtros
+   permiten buscar por alumno, matrícula, materia, grupo, periodo y estado.
+5. Para cancelar, abre Cancelar inscripción, escribe el motivo y confirma.
+   El lugar se libera y la cancelación permanece en el historial.
+6. Para volver a inscribir al alumno al mismo grupo, usa Inscribir a grupo.
+   Se reactiva el registro y se agrega un movimiento; los motivos anteriores
+   permanecen guardados en el historial.
+
+Los alumnos con historial no se pueden eliminar. Puedes cancelar sus inscripciones
+activas y cambiar su estado a Baja o Egresado. El sistema también impide cambiar
+el plan de alumnos con inscripciones activas o reducir el cupo de un grupo por
+debajo del número de inscritos.
+
+El listado de grupos muestra ocupación y lugares disponibles, con acceso a los
+alumnos inscritos en cada grupo.
+
+DATOS FICTICIOS
+Se incluyen 10 alumnos con matrículas DEMO-AL001 a DEMO-AL010 y 20 inscripciones.
+Los nombres indican Ejemplo y los correos usan example.com.
+Para volver a cargar ejemplos sin duplicarlos:
+.venv/bin/python manage.py cargar_ejemplos
+.venv/bin/python manage.py cargar_alumnos_ejemplo
+Los registros existentes, incluidas cancelaciones, no se reemplazan.
+
+GUARDADO Y RESPALDO
+Los registros se guardan en dbsdycn.sqlite3 al confirmar cada formulario.
+INICIAR.command aplica las migraciones pendientes e inicia el sistema.
+RESPALDAR.command respalda los módulos nuevos, la configuración y la base completa.
+
+VERIFICACIÓN
+.venv/bin/python manage.py test catalogos inscripcion
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+
+Incluye alumnos, inscripciones y calificaciones. Consulta CALIFICACIONES_Y_PALETA.txt.
+Los módulos de horarios y tutorías están implementados; consulta HORARIOS_Y_TUTORIAS.txt.
+Los accesos por cinco roles ya están integrados. Consulta ENTREGA_INTEGRAL.txt.
+Las inscripciones se gestionan desde el módulo con sus validaciones; en el
+administrador de Django se consultan sin permitir cambios que omitan el proceso.

@@ -1,0 +1,6 @@
+<div class="catalog-form-page deletion-page">
+<nav class="form-breadcrumb" aria-label="Ruta de navegación"><a href="{% url 'homeCatalogos' %}">Catálogos</a><span aria-hidden="true">/</span><a href="{% url listado %}">Volver al listado</a><span aria-hidden="true">/</span><span>Eliminar</span></nav>
+<header class="form-page-header"><div><span class="form-eyebrow">CONFIRMACIÓN</span><h1>Eliminar {{ entidad }}</h1><p>Revisa el registro antes de confirmar la eliminación.</p></div></header>
+<div class="form-section deletion-card"><span class="deletion-badge">Esta acción es permanente</span><h2>{{ registro }}</h2><p>El registro se quitará del catálogo. Si tiene registros relacionados, el sistema te indicará qué impide eliminarlo.</p></div>
+<form method="post" class="form-actions">{% csrf_token %}<p>¿Prefieres conservarlo? Selecciona Cancelar.</p><div><a href="{% url listado %}" class="btn form-cancel">Cancelar</a><button type="submit" class="btn btn-danger">Sí, eliminar {{ entidad }}</button></div></form>
+</div>

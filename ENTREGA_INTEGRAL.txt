@@ -1,0 +1,95 @@
+ACTUALIZACIÓN INTEGRAL DEL SISTEMA DE CONTROL ESCOLAR
+
+INICIO Y CONSERVACIÓN DE DATOS
+Abre INICIAR.command en Escritorio/proy1 y visita http://127.0.0.1:8000/.
+Todos los formularios guardan en dbsdycn.sqlite3 al confirmar Guardar.
+Las cuentas anteriores conservan sus contraseñas. Las cuentas nuevas están en
+ACCESOS_INICIALES.txt, entregado por separado fuera de la carpeta del proyecto.
+Cada cuenta nueva debe cambiar su contraseña al entrar. Guarda las credenciales
+en un lugar privado y entrega a cada persona únicamente su acceso.
+
+1. USUARIOS Y PERMISOS
+Administrador: gestión completa, usuarios, bitácora, autorizaciones y respaldos.
+Control escolar: catálogos, alumnos, inscripciones, notas, asistencia, horarios,
+tutorías, reportes, importación y cierre de periodos. No puede reabrir periodos.
+Docente: sus grupos, captura de notas/asistencia y lectura de sus alumnos.
+También atiende las tutorías que le fueron asignadas.
+Tutor: consulta a sus alumnos asignados y registra sus sesiones de tutoría.
+Alumno: consulta únicamente su información académica y sus documentos.
+Las cuentas antiguas sin rol y sin privilegios de superusuario necesitan que
+el administrador les asigne un rol en Usuarios. El indicador staff no da acceso
+administrativo al sistema. Los catálogos del admin nativo son de consulta.
+
+2. PORTAL DEL ALUMNO
+Información propia, historial de calificaciones, asistencia, horario, tutorías,
+boleta y constancia. Los enlaces y permisos se adaptan al usuario conectado.
+
+3. PORTAL DEL DOCENTE
+Grupos asignados, listas, captura de notas y asistencia, horarios y tutorías.
+Un docente no puede capturar en grupos de otro docente.
+
+4. CIERRE Y CORRECCIONES
+Desde Periodos se revisan pendientes y se confirma el cierre con un motivo.
+El cierre exige que las inscripciones activas tengan sus tres parciales, que
+las jornadas de asistencia registradas estén completas y que no haya sesiones
+programadas pendientes del periodo. No inventa jornadas no registradas.
+Se bloquean cambios académicos, horarios e inscripciones del periodo cerrado.
+El administrador puede reabrir con motivo o autorizar una corrección puntual
+para una nota o jornada, a un usuario concreto, con vencimiento de 1 a 72 horas.
+La autorización se consume al guardar un cambio válido y queda en la bitácora.
+
+5. DOCUMENTOS PDF
+Boletas con parciales, promedio y situación; constancias de inscripción activa;
+y listas de grupo. Se respeta el alcance del usuario y se registra la emisión.
+Un cero es una nota; un guion es un parcial pendiente. El promedio simple solo
+considera inscripciones activas con evaluación completa.
+Las constancias no incluyen firma ni sello. Requieren validación institucional
+para uso oficial. Las tablas largas repiten encabezados en cada página.
+
+6. PENDIENTES
+Panel filtrable por periodo: calificaciones incompletas, jornadas pendientes,
+alumnos sin lista del día, sesiones vencidas y seguimientos por atender.
+Cada tutor puede marcar el seguimiento cumplido desde el formulario de sesión.
+El panel respeta los alumnos y grupos visibles para cada rol.
+
+7. IMPORTACIÓN CSV Y EXCEL
+Importación de alumnos y los siete catálogos. Descarga la plantilla del tipo
+seleccionado; conserva sus encabezados y usa las claves de los catálogos ligados.
+Carga primero carreras, planes, materias y demás dependencias; luego grupos y
+alumnos. Se aceptan CSV UTF-8 (coma, punto y coma o tabulación) y XLSX de una hoja.
+Máximo 5 MB y 1,000 filas por carga; el XLSX no admite fórmulas.
+La vista previa valida campos, relaciones y duplicados sin guardar registros.
+Solo Confirmar aplica el lote completo, o no guarda ninguna fila si hay errores.
+La confirmación vuelve a validar. No reemplaza registros existentes y un lote
+solo puede aplicarse una vez por su propietario.
+
+8. BITÁCORA
+Registra usuario, fecha, acción, objeto y cambios de los módulos escolares,
+perfiles, cierres, correcciones, importaciones, documentos y restauraciones.
+Incluye accesos y fallos de autenticación, sin almacenar las contraseñas.
+Solo el administrador puede consultar la bitácora; no tiene edición desde la UI.
+Los comandos se identifican como Sistema / comando.
+
+9. RESPALDOS Y RESTAURACIÓN
+Administrador > Respaldos permite crear, descargar, revisar y restaurar copias.
+RESPALDAR.command crea otra copia manual en Escritorio/proy1/respaldos.
+Los ZIP contienen el proyecto y una copia SQLite consistente, con manifiesto y
+huella SHA-256. No incluyen .venv ni archivos de credenciales ACCESOS*.
+La tarea de Codex crea copias diarias a las 20:00, hora de Ciudad de México, en:
+Documents/Codex/2026-11-26/analiza-2/outputs/respaldos-automaticos.
+Requiere que la computadora y Codex estén disponibles; avisa si el respaldo falla.
+Estas copias también aparecen en la pantalla Respaldos.
+Antes de restaurar, la pantalla muestra el contenido y pide escribir RESTAURAR y confirmar la operación.
+Solo permite bases íntegras con las mismas migraciones y que conserven activa
+la cuenta administrativa que restaura. Crea una copia previa automáticamente.
+La restauración web reemplaza la base de datos y cierra tu sesión; vuelve a entrar.
+Para recuperar código y datos de una versión anterior, descomprime su ZIP completo
+en una carpeta nueva y usa INICIAR.command. Conserva el ZIP fuera del equipo para
+protegerte también contra la pérdida física del disco. Las herramientas integradas
+son para la base SQLite incluida; PostgreSQL requiere su propio respaldo.
+
+DATOS Y VALIDACIÓN
+Se conservan los datos y cuentas existentes; los usuarios de prueba técnica se
+usan únicamente en una copia de validación y no se entregan en la base de trabajo.
+Las migraciones están incluidas. Los tests usan una base temporal independiente.
+El arranque incluido continúa siendo un servidor local de desarrollo.

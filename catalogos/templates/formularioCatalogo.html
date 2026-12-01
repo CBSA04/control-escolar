@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block titulo %}{% if editando %}Editar{% else %}Agregar{% endif %} {{ form.entidad|lower }}{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+<div class="catalog-form-page">
+<nav aria-label="Ruta de navegación" class="form-breadcrumb"><a href="{% url form.url_inicio|default:'homeCatalogos' %}">{{ form.titulo_inicio|default:'Catálogos' }}</a><span aria-hidden="true">/</span><a href="{% url form.url_listado %}">{{ form.entidad }}</a><span aria-hidden="true">/</span><span>{% if editando %}Editar{% else %}Agregar{% endif %}</span></nav>
+<header class="form-page-header"><div><span class="form-eyebrow">ADMINISTRACIÓN ACADÉMICA</span><h1>{% if editando %}Editar{% else %}Agregar{% endif %} {{ form.entidad|lower }}</h1><p>{{ form.descripcion }}</p></div><span class="form-status">{% if editando %}Editando registro{% else %}Nuevo registro{% endif %}</span></header>
+{% block contexto_formulario %}{% endblock %}
+<form method="post" class="catalog-form" novalidate>
+{% csrf_token %}{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% if form.errors %}<div class="form-error-summary" role="alert" tabindex="-1" id="resumen-errores"><strong>Revisa los campos indicados antes de guardar.</strong><ul>{% for field in form %}{% if field.errors %}<li><a href="#{{ field.id_for_label }}">{{ field.label }}: {{ field.errors|first }}</a></li>{% endif %}{% endfor %}{% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+{% for aviso in form.avisos %}<div class="form-prerequisite">{{ aviso.mensaje }} <a href="{% url aviso.url %}">Agregar registro →</a></div>{% endfor %}
+<p class="form-required-note"><span aria-hidden="true">*</span> Campos obligatorios</p>
+{% for seccion in form.secciones %}
+<fieldset class="form-section"><legend><span class="form-section-number" aria-hidden="true">{{ forloop.counter }}</span>{{ seccion.titulo }}</legend><p class="form-section-description">{{ seccion.descripcion }}</p>
+<div class="form-field-grid">{% for field in seccion.campos %}
+<div class="form-field {% if field.name == 'nombre' or field.name == 'activo' or field.name == 'plan' or field.name == 'materia' %}form-field-wide{% endif %}">
+{% if field.field.widget.input_type == 'checkbox' %}<div class="form-switch-card"><div class="form-check form-switch">{{ field }}<label class="form-check-label" for="{{ field.id_for_label }}">{{ field.label }}</label></div>{% if field.help_text %}<p id="{{ field.id_for_label }}_ayuda" class="form-field-help">{{ field.help_text }}</p>{% endif %}</div>
+{% else %}
+<label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span class="required-mark" aria-hidden="true">*</span><span class="visually-hidden"> (obligatorio)</span>{% endif %}</label>
+{{ field }}
+{% if field.help_text %}<p id="{{ field.id_for_label }}_ayuda" class="form-field-help">{{ field.help_text }}</p>{% endif %}
+{% endif %}
+{% if field.errors %}<ul class="form-field-errors" id="{{ field.id_for_label }}_errores">{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>{% endfor %}</div></fieldset>
+{% endfor %}
+<div class="form-actions"><p>Los cambios se guardan al confirmar.</p><div><a href="{% url form.url_listado %}" class="btn form-cancel">Cancelar</a><button type="submit" class="btn form-save" {% if solo_consulta %}disabled{% endif %}>{% if form.texto_guardar %}{{ form.texto_guardar }}{% elif editando %}Guardar cambios{% else %}Guardar {{ form.entidad|lower }}{% endif %}<span aria-hidden="true"> →</span></button></div></div>
+</form>
+{% block despues_formulario %}{% endblock %}
+</div>
+<script src="{% static 'js/catalogo-form.js' %}" defer></script>
+{% endblock %}

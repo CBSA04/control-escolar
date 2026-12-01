@@ -1,0 +1,15 @@
+PALETA INSTITUCIONAL
+
+Referencia visual: azul institucional, blanco y gris.
+Azul principal: #1B3968
+Azul al interactuar: #142D53
+Fondo: #FFFFFF
+Menú lateral: #1B3968, con texto e iconos blancos
+Superficies suaves: #F5F5F7
+Texto: #2B2B2B
+Texto secundario: #666B73
+Bordes: #DEDFE3
+
+Aplicada a inicio de sesión, navegación, catálogos, formularios, portales,
+calificaciones, horarios, asistencia, reportes, tutorías, administración y PDF.
+Los avisos de error y advertencia conservan colores que identifican su estado.

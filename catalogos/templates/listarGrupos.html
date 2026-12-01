@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Grupos{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+<div class="school-page catalog-list">
+<div class="school-header"><div><span class="form-eyebrow">CATÁLOGOS ESCOLARES</span><h1>Grupos</h1></div>{% if gestor_escolar %}<a href="{% url 'crearGrupos' %}" class="btn btn-primary">Agregar grupo →</a>{% endif %}</div>
+<p class="text-muted">Grupos que reúnen materia, docente, aula y periodo.</p>
+{% if grupos %}
+<div class="table-responsive"><table class="table table-striped table-hover align-middle"><thead><tr><th scope="col">Clave</th><th scope="col">Nombre</th><th scope="col">Materia</th><th scope="col">Docente</th><th scope="col">Aula</th><th scope="col">Periodo</th><th scope="col">Cupo</th><th scope="col">Ocupación</th><th scope="col">Opciones</th></tr></thead><tbody>
+{% for item in grupos %}<tr><td>{{ item.clave }}</td><td>{{ item.nombre }}</td><td>{{ item.materia }}</td><td>{{ item.docente }}</td><td>{{ item.aula }}</td><td>{{ item.periodo }}</td><td>{{ item.cupo }}</td><td>{{ item.inscritos }} / {{ item.cupo }}<div class="small text-muted">{{ item.disponibles }} lugares libres</div></td><td class="text-nowrap"><a class="btn btn-outline-primary btn-sm" href="{% url 'grupoPdf' item.pk %}">Lista PDF</a> <a class="btn btn-outline-primary btn-sm" href="{% url 'capturarAsistencia' item.pk %}">Asistencia</a> <a class="btn btn-outline-primary btn-sm" href="{% url 'homeHorarios' %}?grupo={{ item.pk }}">Horario</a> {% if gestor_escolar %}<a class="btn btn-outline-primary btn-sm" href="{% url 'listarInscripciones' %}?grupo={{ item.pk }}&amp;estado=activa">Ver alumnos</a>{% endif %} {% if gestor_escolar %}<a href="{% url 'editarGrupos' item.pk %}" class="btn btn-secondary btn-sm">Editar</a> <a href="{% url 'eliminarGrupos' item.pk %}" class="btn btn-danger btn-sm">Eliminar</a>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="alert alert-info">Todavía no hay registros. Usa el botón Agregar para comenzar.</div>{% endif %}
+{% if gestor_escolar %}<a href="{% url 'homeCatalogos' %}" class="btn btn-outline-secondary">Volver a catálogos</a>{% else %}<a href="{% url 'portal' %}" class="btn btn-outline-secondary">Volver a mi portal</a>{% endif %}
+</div>
+{% endblock %}

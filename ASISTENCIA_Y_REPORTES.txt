@@ -1,0 +1,71 @@
+ASISTENCIA POR GRUPO Y FECHA
+
+Abre Asistencia en el menú lateral.
+1. Selecciona hoy o una fecha anterior, y filtra por periodo o grupo/materia.
+2. Abre Pasar lista o Revisar / corregir en el grupo correspondiente.
+3. Registra Presente, Falta, Retardo, Falta justificada o Pendiente por alumno.
+   Una falta justificada requiere una observación.
+4. Puedes marcar los pendientes como presentes con el botón correspondiente.
+   Los estados que ya se capturaron no se reemplazan con ese botón.
+5. Guarda la lista. Los pendientes no se convierten automáticamente en faltas.
+6. Para corregir una lista guardada, escribe el motivo de la corrección.
+   El historial conserva los valores de cada versión, con fecha y motivo.
+
+Se registra una lista diaria por grupo, aunque tenga varios bloques de horario.
+Si el grupo tiene horario, la fecha debe corresponder a un día de clase.
+La fecha debe estar dentro del periodo y no puede ser futura.
+Los grupos sin horario admiten captura; su programación sigue pendiente.
+
+La lista se construye con el historial de altas, cancelaciones y reinscripciones
+vigente para esa fecha. Un alumno inscrito posteriormente no aparece en fechas
+anteriores a su inscripción. La asistencia ya guardada se conserva aunque se
+cancele después la inscripción. Al consultar hoy, se usa el estado vigente al
+momento de abrir/guardar la lista.
+Si la lista cambia mientras capturas o otra ventana guarda una versión nueva,
+el sistema pide recargar antes de guardar. Una lista guardada indica si hay
+alumnos nuevos que todavía no se han incorporado a la captura.
+
+En la ficha del alumno, Asistencia abre su resumen de todos los registros.
+Presencia = (presentes + retardos) / registros capturados, expresado en porcentaje.
+Las faltas justificadas no cuentan como presencia. Los pendientes se excluyen
+del porcentaje y se muestran por separado. No se aplican sanciones ni ajustes
+a calificaciones a partir de la asistencia.
+
+REPORTES
+
+Abre Reportes en el menú lateral.
+1. Elige Alumnos, Inscripciones, Calificaciones o Asistencia.
+2. Selecciona periodo y grupo si quieres limitar los resultados.
+3. Para Asistencia, puedes indicar fechas Desde y Hasta.
+4. Presiona Generar reporte para actualizar la vista.
+5. Presiona Descargar CSV para obtener TODOS los resultados de esos filtros,
+   incluyendo las páginas que no se muestran en pantalla.
+
+Los archivos usan CSV con codificación UTF-8 y encabezados en español.
+Puedes abrirlos con una hoja de cálculo o importarlos como texto CSV.
+Los campos de texto que podrían interpretarse como fórmulas se exportan como
+texto literal. Se conservan ceros, campos pendientes, acentos, comas y comillas.
+Los reportes distinguen inscripciones activas y canceladas; las notas históricas
+de una inscripción cancelada se conservan para consulta.
+El reporte de alumnos filtrado por grupo/periodo incluye a los alumnos que tienen
+alguna inscripción en ese grupo/periodo, incluso si posteriormente se canceló.
+Los filtros de fechas solo se aplican a asistencia.
+
+DATOS FICTICIOS
+Se incluyen listas de ejemplo para hoy únicamente en los grupos DEMO que tienen
+clase y alumnos DEMO inscritos. No se modifican listas existentes ni se registran
+asistencias ficticias a alumnos reales agregados a esos grupos.
+.venv/bin/python manage.py cargar_asistencia_ejemplo
+Según el día de ejecución puede no haber grupos DEMO con alumnos elegibles.
+
+GUARDADO Y RESPALDO
+Los cambios ya están guardados en el proyecto y en dbsdycn.sqlite3.
+INICIAR.command aplica las migraciones e inicia la aplicación.
+RESPALDAR.command incluye asistencia, reportes y todos los módulos anteriores.
+
+VERIFICACIÓN
+.venv/bin/python manage.py test catalogos inscripcion calificaciones horarios tutorias asistencia reportes
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+
+Siguiente ampliación posible: usuarios y permisos por rol.

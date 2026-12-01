@@ -1,0 +1,1 @@
+{% extends 'admin/base.html' %}{% load static %}{% block title %}{{ title }} | Control escolar{% endblock %}{% block branding %}<div id="site-name"><a href="{% url 'admin:index' %}">Control escolar · Administración</a></div>{% endblock %}{% block extrastyle %}{{ block.super }}<link href="{% static 'css/tema-admin.css' %}" rel="stylesheet">{% endblock %}

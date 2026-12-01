@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar grupo{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+{% include 'confirmarEliminacion.html' with entidad='grupo' listado='listarGrupos' %}
+{% endblock %}

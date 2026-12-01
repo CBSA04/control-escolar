@@ -1,0 +1,51 @@
+SISTEMA DE CONTROL ESCOLAR
+
+Inicio en macOS
+1. Abre INICIAR.command con doble clic.
+2. Abre http://127.0.0.1:8000/ en tu navegador.
+La primera ejecución instala las dependencias; necesita Python 3.10 o superior e Internet.
+Las siguientes ejecuciones usan el entorno .venv instalado.
+Para detener el servidor, presiona Control+C en su terminal.
+
+Catálogos implementados
+Carreras, planes de estudio, materias, docentes, aulas, periodos escolares y grupos.
+Cada catálogo incluye listado, alta, edición y eliminación con confirmación.
+Se mantiene la estructura original: models.py, forms.py, views.py, urls.py,
+admin.py, migrations y templates por catálogo.
+
+Orden de captura
+Carrera -> plan -> materia. Registra docentes, aulas y periodos antes de grupos.
+Los registros con dependencias no se pueden eliminar hasta reasignar o eliminar
+sus registros relacionados. Las bajas solo se ejecutan mediante POST con CSRF.
+Los formularios conservan los errores de validación al editar.
+
+Base de datos
+Por defecto usa el archivo dbsdycn.sqlite3 incluido y conserva los registros
+originales disponibles en ese archivo. Las migraciones nuevas ya están aplicadas
+en esta copia. Los datos de prueba no se agregan a la base de trabajo.
+La conexión PostgreSQL original apuntaba a un servidor local con valores fijos.
+Para usar PostgreSQL, instala psycopg e indica DB_ENGINE=postgresql y las variables
+PGDATABASE, PGUSER, PGPASSWORD, PGHOST y PGPORT. Ejecuta migrate en esa base.
+No se ha comprobado el servidor PostgreSQL original ni se han copiado sus datos.
+
+Verificación
+python manage.py check
+python manage.py makemigrations --check --dry-run
+python manage.py test catalogos inscripcion calificaciones horarios tutorias asistencia reportes usuarios operaciones importaciones documentos
+Las pruebas cubren los siete catálogos, validaciones, bajas protegidas,
+CSRF, registros inexistentes y navegación original.
+
+Alcance
+Incluye los siete catálogos, alumnos e inscripciones con validación de cupo,
+plan de estudio, duplicados y estado académico. Consulta ALUMNOS_INSCRIPCIONES.txt.
+Incluye calificaciones por parciales e historial académico con correcciones.
+Incluye horarios con validación de cruces y tutorías con sesiones e historial.
+Consulta CALIFICACIONES_Y_PALETA.txt y HORARIOS_Y_TUTORIAS.txt.
+Incluye asistencia por grupo, historial por alumno y reportes exportables a CSV.
+Consulta ASISTENCIA_Y_REPORTES.txt.
+Incluye acceso por cinco roles, portales, cierre de periodos, autorizaciones, PDF,
+pendientes, importación CSV/Excel, bitácora y respaldos con restauración.
+Consulta ENTREGA_INTEGRAL.txt para el funcionamiento completo.
+Inicia sesión con tu cuenta. Las cuentas nuevas requieren cambiar la clave inicial.
+Las credenciales se entregan por separado; no se incluyen en los ZIP de respaldo.
+El arranque incluido es para uso local de desarrollo.

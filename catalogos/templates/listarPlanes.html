@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Planes de estudio{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+<div class="school-page catalog-list">
+<div class="school-header"><div><span class="form-eyebrow">CATÁLOGOS ESCOLARES</span><h1>Planes de estudio</h1></div><a href="{% url 'crearPlanes' %}" class="btn btn-primary">Agregar plan →</a></div>
+<p class="text-muted">Planes de estudio vinculados a cada carrera.</p>
+{% if planes %}
+<div class="table-responsive"><table class="table table-striped table-hover align-middle"><thead><tr><th scope="col">Clave</th><th scope="col">Nombre</th><th scope="col">Carrera</th><th scope="col">Opciones</th></tr></thead><tbody>
+{% for item in planes %}<tr><td>{{ item.clave }}</td><td>{{ item.nombre }}</td><td>{{ item.carrera }}</td><td class="text-nowrap"><a href="{% url 'editarPlanes' item.pk %}" class="btn btn-secondary btn-sm">Editar</a> <a href="{% url 'eliminarPlanes' item.pk %}" class="btn btn-danger btn-sm">Eliminar</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="alert alert-info">Todavía no hay registros. Usa el botón Agregar para comenzar.</div>{% endif %}
+<a href="{% url 'homeCatalogos' %}" class="btn btn-outline-secondary">Volver a catálogos</a>
+</div>
+{% endblock %}

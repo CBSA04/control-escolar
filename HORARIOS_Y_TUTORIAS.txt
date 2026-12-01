@@ -1,0 +1,60 @@
+HORARIOS DE CLASE
+
+Abre Horarios en el menú lateral.
+1. Agrega un bloque seleccionando grupo, día, hora de inicio y hora de fin.
+2. El aula, docente y periodo se toman de los datos del grupo.
+3. Puedes registrar varios bloques por grupo; los bloques contiguos están permitidos.
+4. Consulta por grupo/materia, periodo, docente, aula o alumno.
+5. La ficha del alumno incluye Ver horario y acceso a su seguimiento de tutorías.
+
+Los bloques son semanales y están vigentes durante las fechas del periodo del grupo.
+No deben terminar al día siguiente. Se evitan cruces del mismo grupo, aula,
+docente y alumnos inscritos, considerando el día real dentro de periodos coincidentes.
+También se comprueban las tutorías programadas del tutor o del alumno.
+Al inscribir al alumno o cambiar recursos de un grupo, se verifica nuevamente la agenda.
+Los grupos sin bloques pueden recibir inscripciones, pero su horario sigue pendiente.
+
+TUTORÍAS
+
+1. En Tutorías, selecciona Asignar tutor.
+2. Elige alumno activo, docente y periodo activo. Se admite una asignación por
+   alumno y periodo. Abre el seguimiento para programar sesiones.
+3. Registra fecha/hora local de Ciudad de México, duración (15 a 180 minutos),
+   modalidad, tema y estado. Cada sesión debe terminar el mismo día y estar
+   dentro de las fechas del periodo asignado.
+4. Al realizar la sesión, cambia su estado a Realizada y registra los acuerdos.
+   Las sesiones futuras permanecen Programadas.
+5. Puedes agregar una fecha de seguimiento igual o posterior a la sesión.
+6. Para cancelar una sesión, abre Actualizar sesión y cambia el estado a Cancelada.
+   La agenda se libera y las versiones anteriores se conservan.
+7. Para cerrar el seguimiento, edita la asignación y selecciona Finalizada.
+   Antes debes realizar o cancelar todas sus sesiones programadas.
+
+Las asignaciones con sesiones conservan alumno, tutor y periodo para preservar
+su historial. Las sesiones de asignaciones finalizadas son de consulta.
+Los alumnos con asignaciones activas requieren cerrar su seguimiento antes
+de pasar a Baja o Egresado. Los periodos con asignaciones activas requieren
+finalizarlas antes de desactivarse.
+
+El sistema guarda un historial de cambios de cada sesión e impide que un
+formulario antiguo sobrescriba una versión más reciente. Guardar sin cambios
+no genera versiones repetidas. Se utiliza un bloqueo común de agenda para
+comprobar y guardar horarios, sesiones e inscripciones de manera coordinada.
+
+DATOS DE EJEMPLO
+Se agregan 20 bloques, 10 asignaciones y 20 sesiones ficticias sobre registros DEMO.
+Hay sesiones realizadas con acuerdos y sesiones programadas para la siguiente semana.
+El comando no reemplaza registros existentes:
+.venv/bin/python manage.py cargar_agenda_ejemplo
+Si ejecutas el comando después del cierre del periodo DEMO, se omiten las
+sesiones cuyas fechas ya no correspondan a ese periodo.
+
+GUARDADO Y VERIFICACIÓN
+INICIAR.command aplica las migraciones e inicia el sistema.
+RESPALDAR.command respalda el código, la configuración y toda la base de datos.
+.venv/bin/python manage.py test catalogos inscripcion calificaciones horarios tutorias
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+
+La asistencia y los reportes están implementados; consulta ASISTENCIA_Y_REPORTES.txt.
+Próxima ampliación posible: usuarios y permisos por rol.

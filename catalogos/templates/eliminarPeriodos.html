@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar periodo escolar{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+{% include 'confirmarEliminacion.html' with entidad='periodo escolar' listado='listarPeriodos' %}
+{% endblock %}

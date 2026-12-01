@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% block titulo %}Eliminar aula{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+{% include 'confirmarEliminacion.html' with entidad='aula' listado='listarAulas' %}
+{% endblock %}

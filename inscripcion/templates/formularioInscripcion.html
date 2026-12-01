@@ -1,0 +1,2 @@
+{% extends 'formularioCatalogo.html' %}
+{% block contexto_formulario %}<div class="student-context"><span class="school-label">ALUMNO SELECCIONADO</span><h2>{{ alumno.nombre }} {{ alumno.apellidos }}</h2><p>{{ alumno.matricula }} · {{ alumno.plan.carrera.nombre }}</p><p>{{ alumno.plan.nombre }} · Semestre {{ alumno.semestre }}</p><a href="{% url 'detalleAlumno' alumno.pk %}">Consultar ficha del alumno</a></div>{% endblock %}

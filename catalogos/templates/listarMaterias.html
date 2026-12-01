@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block titulo %}Materias{% endblock %}
+{% block encabezado %}{% endblock %}
+{% block contenido %}
+<div class="school-page catalog-list">
+<div class="school-header"><div><span class="form-eyebrow">CATÁLOGOS ESCOLARES</span><h1>Materias</h1></div><a href="{% url 'crearMaterias' %}" class="btn btn-primary">Agregar materia →</a></div>
+<p class="text-muted">Asignaturas, semestres y créditos de cada plan.</p>
+{% if materias %}
+<div class="table-responsive"><table class="table table-striped table-hover align-middle"><thead><tr><th scope="col">Clave</th><th scope="col">Nombre</th><th scope="col">Plan de estudio</th><th scope="col">Semestre</th><th scope="col">Créditos</th><th scope="col">Opciones</th></tr></thead><tbody>
+{% for item in materias %}<tr><td>{{ item.clave }}</td><td>{{ item.nombre }}</td><td>{{ item.plan }}</td><td>{{ item.semestre }}</td><td>{{ item.creditos }}</td><td class="text-nowrap"><a href="{% url 'editarMaterias' item.pk %}" class="btn btn-secondary btn-sm">Editar</a> <a href="{% url 'eliminarMaterias' item.pk %}" class="btn btn-danger btn-sm">Eliminar</a></td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<div class="alert alert-info">Todavía no hay registros. Usa el botón Agregar para comenzar.</div>{% endif %}
+<a href="{% url 'homeCatalogos' %}" class="btn btn-outline-secondary">Volver a catálogos</a>
+</div>
+{% endblock %}

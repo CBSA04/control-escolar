@@ -1,0 +1,35 @@
+CÓMO SE GUARDAN LOS CAMBIOS
+
+El proyecto actualizado está en Escritorio/proy1.
+Los formularios guardan sus datos cuando presionas Guardar.
+Los datos permanecen en dbsdycn.sqlite3 aunque cierres el navegador o apagues
+la computadora. Las configuraciones de Django están en proy1/settings.py;
+los modelos, formularios, vistas, rutas y plantillas son archivos del proyecto.
+Las migraciones conservan la estructura de las tablas.
+No hace falta exportar ni dejar abierto el navegador para conservar los cambios.
+
+INICIAR
+Abre INICIAR.command y entra a http://127.0.0.1:8000/.
+Si el servidor ya está abierto, usa ese navegador sin iniciar un segundo servidor.
+
+RESPALDAR
+Abre RESPALDAR.command. Se crea un ZIP con fecha y hora dentro de la carpeta
+respaldos del proyecto. Incluye código, configuración, migraciones, archivos
+estáticos y una copia consistente de la base SQLite. No incluye el entorno
+.venv, que INICIAR.command puede regenerar.
+Copia ese ZIP a otra ubicación, memoria USB o almacenamiento personal.
+Para recuperar: descomprime el ZIP en una carpeta nueva y abre INICIAR.command.
+El respaldo está pensado para la configuración SQLite local incluida.
+
+DATOS DE EJEMPLO
+Se añadieron 68 registros ficticios sin reemplazar los datos originales:
+5 carreras, 5 planes, 20 materias, 8 docentes, 6 aulas, 4 periodos y 20 grupos.
+Las claves añadidas comienzan con DEMO-. Los correos usan example.com.
+El periodo de ejemplo activo es agosto-diciembre de 2026.
+Desde una terminal ubicada en el proyecto, se puede repetir la carga con:
+.venv/bin/python manage.py cargar_ejemplos
+Los registros que ya existan se conservan y no se duplican.
+
+Actualización integral: también puedes administrar copias y restaurarlas desde
+Administrador > Respaldos. Consulta ENTREGA_INTEGRAL.txt para la programación
+diaria, los permisos y los requisitos de recuperación.

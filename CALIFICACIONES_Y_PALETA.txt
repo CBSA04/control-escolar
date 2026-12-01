@@ -1,0 +1,53 @@
+CALIFICACIONES E HISTORIAL ACADÉMICO
+
+Entra desde Calificaciones en el menú lateral o desde la ficha de un alumno.
+Cada inscripción activa tiene una evaluación con tres parciales de 0 a 100.
+El criterio inicial es un promedio simple con el mismo peso para los tres
+parciales y aprobación desde 70. El criterio se muestra en las pantallas.
+CALIFICACION_MINIMA_APROBATORIA en proy1/settings.py permite cambiar el umbral;
+el cambio afecta la clasificación de todas las evaluaciones al consultarlas.
+
+Puedes dejar parciales pendientes en blanco: no equivalen a cero. El promedio
+se calcula únicamente cuando los tres están completos y se redondea a dos decimales.
+Al corregir notas u observaciones, debes escribir el motivo de la modificación.
+El historial de cambios guarda las versiones anteriores con fecha y valores.
+El sistema impide sobrescribir una versión más reciente con un formulario antiguo.
+
+El historial académico muestra resultados por materia y puede filtrarse por periodo.
+Los indicadores excluyen inscripciones canceladas y las evaluaciones incompletas
+no intervienen en el promedio. El promedio general es simple, sin ponderación
+por créditos. Una inscripción cancelada conserva sus notas para consulta.
+
+DATOS DE EJEMPLO
+Se agregan 16 evaluaciones ficticias sobre alumnos e inscripciones DEMO.
+Incluyen materias aprobadas, no aprobadas y parciales pendientes.
+No se sustituyen las calificaciones existentes.
+.venv/bin/python manage.py cargar_calificaciones_ejemplo
+
+PALETA GLOBAL
+static/css/tema.css concentra los colores y estilos generales:
+Verde principal: #087e79
+Verde oscuro: #05635f
+Azul oscuro: #17354a
+Azul de la barra superior: #102a3b
+Menta: #e6f3ef
+Fondo: #f4f7f8
+Texto secundario: #5e7180
+Bordes: #dce5e9
+Las eliminaciones y los errores mantienen un rojo de advertencia: #aa413d.
+El administrador Django utiliza static/css/tema-admin.css con la misma paleta.
+
+La navegación indica la sección activa. Todos los catálogos, alumnos,
+inscripciones, formularios, tablas y calificaciones usan el tema compartido.
+Se sustituyó el formulario PHP ajeno al proyecto en la página de tutorías por
+el módulo de tutorías con asignación de tutores, sesiones y seguimiento académico.
+
+GUARDADO
+Los archivos ya están guardados. Las notas se guardan en dbsdycn.sqlite3.
+INICIAR.command inicia el sistema. RESPALDAR.command crea el respaldo completo.
+Las migraciones del módulo calificaciones se incluyen en el proyecto.
+.venv/bin/python manage.py test catalogos inscripcion calificaciones
+
+SIGUIENTES MÓDULOS PENDIENTES
+Los horarios y las sesiones de tutoría están implementados; consulta HORARIOS_Y_TUTORIAS.txt.
+Los accesos por cinco roles ya están integrados. Consulta ENTREGA_INTEGRAL.txt.
