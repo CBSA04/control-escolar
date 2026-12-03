@@ -109,3 +109,172 @@ class AccesoTests(TestCase):
             self.assertEqual(respuesta.status_code,200)
         self.assertEqual(self.client.post(reverse('login'),{'username':'noexiste','password':'otra'}).status_code,429)
         self.assertFalse(EventoAuditoria.objects.filter(cambios__icontains='dato-secreto').exists())
+    def test_bitacora_filtro_actor(self):
+        self.client.force_login(self.admin)
+
+        EventoAuditoria.objects.create(
+            usuario=self.control,
+            actor='control',
+            accion='crear',
+            modelo='prueba.alumno',
+            descripcion='Registro de prueba'
+        )
+
+        EventoAuditoria.objects.create(
+            usuario=self.admin,
+            actor='propietario',
+            accion='editar',
+            modelo='prueba.grupo',
+            descripcion='Actualizacion de prueba'
+        )
+
+        response = self.client.get(
+            reverse('bitacora'),
+            {'actor': 'control'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        for evento in response.context['pagina']:
+            self.assertEqual(evento.actor, 'control')
+
+        self.assertContains(response, 'Registro de prueba')
+
+    def test_bitacora_filtro_fechas(self):
+        from datetime import timedelta
+        from django.utils import timezone
+
+        self.client.force_login(self.admin)
+
+        evento = EventoAuditoria.objects.create(
+            actor='usuario_prueba',
+            accion='crear',
+            modelo='prueba.alumno',
+            descripcion='Evento dentro del intervalo'
+        )
+
+        antiguo = EventoAuditoria.objects.create(
+            actor='usuario_prueba',
+            accion='editar',
+            modelo='prueba.alumno',
+            descripcion='Evento fuera del intervalo'
+        )
+
+        EventoAuditoria.objects.filter(
+            pk=antiguo.pk
+        ).update(
+            fecha=timezone.now() - timedelta(days=30)
+        )
+
+        hoy = timezone.localdate().isoformat()
+
+        response = self.client.get(
+            reverse('bitacora'),
+            {
+                'actor': 'usuario_prueba',
+                'fecha_inicio': hoy,
+                'fecha_fin': hoy
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        eventos = list(response.context['pagina'])
+
+        self.assertIn(evento, eventos)
+        self.assertNotIn(antiguo, eventos)
+
+    def test_bitacora_intervalo_invalido(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse('bitacora'),
+            {
+                'fecha_inicio': '2026-12-03',
+                'fecha_fin': '2026-12-01'
+            }
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'La fecha inicial no puede ser posterior'
+        )
+
+        self.assertEqual(
+            response.context['total_eventos'],
+            0
+        )
+
+    def test_bitacora_fecha_formato_invalido(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse('bitacora'),
+            {'fecha_inicio': 'fecha-invalida'}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(
+            response,
+            'La fecha inicial no tiene un formato válido.'
+        )
+
+    def test_bitacora_paginacion_conserva_filtros(self):
+        from django.utils import timezone
+        from urllib.parse import urlencode
+
+        self.client.force_login(self.admin)
+
+        for indice in range(35):
+            EventoAuditoria.objects.create(
+                actor='usuario_prueba',
+                accion='crear',
+                modelo='prueba.alumno',
+                descripcion=f'Evento de prueba {indice}'
+            )
+
+        hoy = timezone.localdate().isoformat()
+
+        filtros = {
+            'actor': 'usuario_prueba',
+            'fecha_inicio': hoy,
+            'fecha_fin': hoy
+        }
+
+        response = self.client.get(
+            reverse('bitacora'),
+            {**filtros, 'page': 2}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['pagina'].number, 2)
+        self.assertEqual(response.context['total_eventos'], 35)
+
+        self.assertEqual(
+            response.context['filtros'],
+            urlencode(filtros)
+        )
+
+        self.assertEqual(
+            len(response.context['pagina'].object_list),
+            5
+        )
+
+    def test_bitacora_acceso_restringido(self):
+        for usuario in [
+            self.control,
+            self.doc,
+            self.estudiante,
+            self.tutor
+        ]:
+            self.client.force_login(usuario)
+
+            response = self.client.get(
+                reverse('bitacora'),
+                {'actor': 'control'}
+            )
+
+            self.assertEqual(response.status_code, 403)
