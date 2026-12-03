@@ -1,1 +1,414 @@
-{% extends 'base.html' %}{% block titulo %}Bitácora{% endblock %}{% block encabezado %}{% endblock %}{% block contenido %}<div class="school-page"><div class="school-header"><div><span class="form-eyebrow">TRAZABILIDAD</span><h1>Bitácora de usuarios</h1><p>Fecha, usuario y cambios realizados en los registros del sistema.</p></div></div><form class="school-filters" method="get"><div><label class="form-label" for="audit-q">Usuario, módulo o descripción</label><input class="form-control" id="audit-q" name="q" value="{{ q }}"></div><button class="btn btn-primary">Buscar</button></form><div class="school-panel"><div class="table-responsive"><table class="table"><thead><tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Registro</th><th>Detalle</th></tr></thead><tbody>{% for evento in pagina %}<tr><td class="text-nowrap">{{ evento.fecha|date:'d/m/Y H:i' }}</td><td>{{ evento.actor }}</td><td>{{ evento.accion }}</td><td>{{ evento.modelo }} #{{ evento.objeto }}</td><td>{{ evento.descripcion }}{% if evento.cambios %}<details><summary>Ver cambios</summary><pre class="audit-json">{{ evento.cambios }}</pre></details>{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No hay eventos con estos filtros.</td></tr>{% endfor %}</tbody></table></div>{% include 'paginacionEscolar.html' %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block titulo %}Bitácora{% endblock %}
+{% block encabezado %}{% endblock %}
+
+{% block contenido %}
+
+<style>
+    .audit-summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 18px;
+        margin-bottom: 20px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: 5px solid #2563eb;
+        border-radius: 10px;
+        color: #1e293b;
+    }
+
+    .audit-summary-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #64748b;
+    }
+
+    .audit-summary-number {
+        font-size: 30px;
+        font-weight: 700;
+        color: #2563eb;
+    }
+
+    .audit-active-filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 15px 0;
+    }
+
+    .audit-filter-tag {
+        display: inline-block;
+        background: #e0edff;
+        color: #1e40af;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+    }
+
+    .audit-date {
+        font-weight: 500;
+        white-space: nowrap;
+    }
+
+    .audit-actor {
+        font-weight: 600;
+    }
+
+    .audit-action {
+        display: inline-block;
+        padding: 5px 10px;
+        background: #f1f5f9;
+        color: #334155;
+        border-radius: 6px;
+        font-size: 13px;
+    }
+
+    .audit-empty {
+        text-align: center;
+        padding: 35px 15px;
+    }
+</style>
+
+<div class="school-page">
+
+    <!-- Encabezado original -->
+
+    <div class="school-header">
+
+        <div>
+            <span class="form-eyebrow">
+                TRAZABILIDAD
+            </span>
+
+            <h1>Bitácora de usuarios</h1>
+
+            <p>
+                Consulta la fecha, el usuario y los cambios
+                realizados en los registros del sistema.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- Información de seguridad -->
+
+    <div class="evaluation-policy">
+
+        <strong>Registro de actividades del sistema</strong>
+
+        <p>
+            Esta sección permite consultar las acciones
+            realizadas por los usuarios. Su acceso está
+            reservado a los administradores.
+        </p>
+
+    </div>
+
+    <!-- Validación de filtros -->
+
+    {% if errores %}
+
+        <div class="alert alert-danger" role="alert">
+
+            <strong>Revisa los filtros de búsqueda:</strong>
+
+            <ul class="mb-0">
+
+                {% for error in errores %}
+
+                    <li>{{ error }}</li>
+
+                {% endfor %}
+
+            </ul>
+
+        </div>
+
+    {% endif %}
+
+    <!-- Formulario de búsqueda -->
+
+    <form class="school-filters"
+          method="get"
+          role="search">
+
+        <div>
+
+            <label class="form-label" for="audit-q">
+                Usuario, módulo o descripción
+            </label>
+
+            <input class="form-control"
+                   id="audit-q"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="Buscar actividad">
+
+        </div>
+
+        <!-- Nuevo filtro por actor -->
+
+        <div>
+
+            <label class="form-label" for="audit-actor">
+                Usuario responsable
+            </label>
+
+            <select class="form-select"
+                    id="audit-actor"
+                    name="actor">
+
+                <option value="">Todos los usuarios</option>
+
+                {% for responsable in actores %}
+
+                    <option value="{{ responsable }}"
+                        {% if actor == responsable %}
+                            selected
+                        {% endif %}>
+
+                        {{ responsable }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <!-- Nuevo filtro por fecha inicial -->
+
+        <div>
+
+            <label class="form-label" for="audit-inicio">
+                Fecha inicial
+            </label>
+
+            <input class="form-control"
+                   type="date"
+                   id="audit-inicio"
+                   name="fecha_inicio"
+                   value="{{ fecha_inicio }}">
+
+        </div>
+
+        <!-- Nuevo filtro por fecha final -->
+
+        <div>
+
+            <label class="form-label" for="audit-fin">
+                Fecha final
+            </label>
+
+            <input class="form-control"
+                   type="date"
+                   id="audit-fin"
+                   name="fecha_fin"
+                   value="{{ fecha_fin }}">
+
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Filtrar
+        </button>
+
+        <a class="btn btn-outline-secondary"
+           href="{% url 'bitacora' %}">
+            Limpiar filtros
+        </a>
+
+    </form>
+
+    <!-- Resumen de resultados -->
+
+    <div class="audit-summary">
+
+        <div>
+
+            <div class="audit-summary-title">
+                Eventos encontrados
+            </div>
+
+            <div class="audit-summary-number">
+                {{ total_eventos }}
+            </div>
+
+        </div>
+
+        <div>
+
+            <span class="small text-muted">
+                Página {{ pagina.number }}
+                de {{ pagina.paginator.num_pages }}
+            </span>
+
+        </div>
+
+    </div>
+
+    <!-- Mostrar filtros activos -->
+
+    {% if q or actor or fecha_inicio or fecha_fin %}
+
+        <div class="audit-active-filters">
+
+            {% if q %}
+
+                <span class="audit-filter-tag">
+                    Búsqueda: {{ q }}
+                </span>
+
+            {% endif %}
+
+            {% if actor %}
+
+                <span class="audit-filter-tag">
+                    Usuario: {{ actor }}
+                </span>
+
+            {% endif %}
+
+            {% if fecha_inicio %}
+
+                <span class="audit-filter-tag">
+                    Desde: {{ fecha_inicio }}
+                </span>
+
+            {% endif %}
+
+            {% if fecha_fin %}
+
+                <span class="audit-filter-tag">
+                    Hasta: {{ fecha_fin }}
+                </span>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <!-- Tabla original de eventos -->
+
+    <div class="school-panel">
+
+        <h2>Historial de actividades</h2>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Usuario</th>
+                        <th>Acción</th>
+                        <th>Registro</th>
+                        <th>Detalle</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for evento in pagina %}
+
+                        <tr>
+
+                            <td class="audit-date">
+                                {{ evento.fecha|date:'d/m/Y H:i' }}
+                            </td>
+
+                            <td class="audit-actor">
+                                {{ evento.actor }}
+                            </td>
+
+                            <td>
+
+                                <span class="audit-action">
+                                    {{ evento.accion }}
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ evento.modelo }}
+
+                                {% if evento.objeto %}
+
+                                    #{{ evento.objeto }}
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {{ evento.descripcion }}
+
+                                {% if evento.cambios %}
+
+                                    <details>
+
+                                        <summary>
+                                            Ver cambios
+                                        </summary>
+
+                                        <pre class="audit-json">{{ evento.cambios }}</pre>
+
+                                    </details>
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="5"
+                                class="audit-empty">
+
+                                <strong>
+                                    No hay eventos con estos filtros.
+                                </strong>
+
+                                <p class="text-muted mt-2">
+                                    Intenta cambiar los criterios
+                                    de búsqueda o limpiar los filtros.
+                                </p>
+
+                                <a href="{% url 'bitacora' %}">
+                                    Mostrar todos los eventos
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- Paginación original con filtros conservados -->
+
+        {% include 'paginacionEscolar.html' %}
+
+    </div>
+
+</div>
+
+{% endblock %}
