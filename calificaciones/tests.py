@@ -153,3 +153,110 @@ class CalificacionesTests(TestCase):
         self.assertEqual(page.context['aprobadas'], 1)
         self.assertEqual(page.context['no_aprobadas'], 1)
         self.assertEqual(page.context['pendientes'], 1)
+
+    def test_resumen_evaluaciones_aprobadas(self):
+        guardar_calificacion(
+            self.registro.pk,
+            self.datos(),
+            0
+        )
+
+        response = self.client.get(
+            reverse('homeCalificaciones'),
+            {'grupo': self.grupo.pk}
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        resumen = response.context['resumen']
+
+        self.assertEqual(resumen['total'], 1)
+        self.assertEqual(resumen['completas'], 1)
+        self.assertEqual(resumen['aprobadas'], 1)
+        self.assertEqual(resumen['incompletas'], 0)
+        self.assertEqual(resumen['no_aprobadas'], 0)
+        self.assertEqual(resumen['porcentaje_aprobacion'], 100)
+
+    def test_resumen_evaluaciones_pendientes(self):
+        guardar_calificacion(
+            self.registro.pk,
+            self.datos(
+                parcial_1=Decimal('0'),
+                parcial_2=None,
+                parcial_3=None
+            ),
+            0
+        )
+
+        response = self.client.get(
+            reverse('homeCalificaciones')
+        )
+
+        resumen = response.context['resumen']
+
+        self.assertEqual(resumen['completas'], 0)
+        self.assertEqual(resumen['incompletas'], 1)
+
+    def test_resumen_evaluaciones_con_cero(self):
+        guardar_calificacion(
+            self.registro.pk,
+            self.datos(
+                parcial_1=Decimal('0'),
+                parcial_2=Decimal('0'),
+                parcial_3=Decimal('0')
+            ),
+            0
+        )
+
+        response = self.client.get(
+            reverse('homeCalificaciones')
+        )
+
+        resumen = response.context['resumen']
+
+        self.assertEqual(resumen['completas'], 1)
+        self.assertEqual(resumen['incompletas'], 0)
+        self.assertEqual(resumen['no_aprobadas'], 1)
+
+    def test_resumen_excluye_canceladas(self):
+        guardar_calificacion(
+            self.registro.pk,
+            self.datos(),
+            0
+        )
+
+        cancelar(
+            self.registro.pk,
+            'Baja del grupo'
+        )
+
+        response = self.client.get(
+            reverse('homeCalificaciones'),
+            {'estado': ''}
+        )
+
+        resumen = response.context['resumen']
+
+        self.assertEqual(resumen['total'], 0)
+        self.assertEqual(resumen['completas'], 0)
+        self.assertEqual(resumen['aprobadas'], 0)
+        self.assertEqual(resumen['canceladas'], 1)
+
+    def test_resumen_por_grupo(self):
+        guardar_calificacion(
+            self.registro.pk,
+            self.datos(),
+            0
+        )
+
+        response = self.client.get(
+            reverse('homeCalificaciones'),
+            {'grupo': self.grupo.pk}
+        )
+
+        grupos = response.context['resumen_grupos']
+
+        self.assertEqual(len(grupos), 1)
+        self.assertEqual(grupos[0]['grupo'].pk, self.grupo.pk)
+        self.assertEqual(grupos[0]['resumen']['aprobadas'], 1)
+        self.assertContains(response, 'Resultados por grupo')

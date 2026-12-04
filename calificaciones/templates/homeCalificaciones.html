@@ -1,5 +1,494 @@
-{% extends 'base.html' %}{% block titulo %}Calificaciones{% endblock %}{% block encabezado %}{% endblock %}
-{% block contenido %}<div class="school-page"><div class="school-header"><div><span class="form-eyebrow">SEGUIMIENTO ACADÉMICO</span><h1>Calificaciones</h1><p>Captura evaluaciones por materia y consulta los resultados de cada alumno.</p></div>{% if gestor_escolar %}<a class="btn btn-outline-secondary" href="{% url 'listarAlumnos' %}">Consultar alumnos</a>{% endif %}</div>
-<div class="evaluation-policy"><strong>Criterio de evaluación actual</strong><span>Escala 0–100 · Tres parciales con el mismo peso · Aprobación desde {{ minima }}</span><p>Los parciales pendientes quedan en blanco. El promedio aparece cuando los tres están completos.</p></div>
-<form method="get" class="school-filters" role="search"><div><label class="form-label" for="buscar-notas">Buscar</label><input class="form-control" id="buscar-notas" name="q" value="{{ q }}" placeholder="Alumno, matrícula o materia"></div><div><label class="form-label" for="notas-periodo">Periodo</label><select class="form-select" id="notas-periodo" name="periodo"><option value="">Todos</option>{% for periodo in periodos %}<option value="{{ periodo.pk }}" {% if periodo_id == periodo.pk|stringformat:'s' %}selected{% endif %}>{{ periodo.nombre }}</option>{% endfor %}</select></div><div><label class="form-label" for="notas-grupo">Grupo</label><select class="form-select" id="notas-grupo" name="grupo"><option value="">Todos</option>{% for grupo in grupos %}<option value="{{ grupo.pk }}" {% if grupo_id == grupo.pk|stringformat:'s' %}selected{% endif %}>{{ grupo.nombre }}</option>{% endfor %}</select></div><div><label class="form-label" for="notas-estado">Inscripción</label><select class="form-select" name="estado" id="notas-estado"><option value="activa" {% if estado == 'activa' %}selected{% endif %}>Activa</option><option value="cancelada" {% if estado == 'cancelada' %}selected{% endif %}>Cancelada</option><option value="" {% if estado == '' %}selected{% endif %}>Todas</option></select></div><button class="btn btn-primary">Filtrar</button><a href="{% url 'homeCalificaciones' %}">Limpiar</a></form>
-<div class="school-panel"><p class="small text-muted">{{ pagina.paginator.count }} {% if pagina.paginator.count == 1 %}inscripción{% else %}inscripciones{% endif %}</p>{% include 'tablaCalificaciones.html' with registros=pagina mostrar_alumno=True %}{% include 'paginacionEscolar.html' %}</div></div>{% endblock %}
+{% extends 'base.html' %}
+
+{% block titulo %}Calificaciones{% endblock %}
+{% block encabezado %}{% endblock %}
+
+{% block contenido %}
+
+<style>
+    .evaluation-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 15px;
+        margin: 20px 0;
+    }
+
+    .summary-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .summary-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #64748b;
+        margin-bottom: 10px;
+    }
+
+    .summary-number {
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .summary-blue {
+        border-left: 5px solid #2563eb;
+    }
+
+    .summary-yellow {
+        border-left: 5px solid #d97706;
+    }
+
+    .summary-green {
+        border-left: 5px solid #16a34a;
+    }
+
+    .summary-red {
+        border-left: 5px solid #dc2626;
+    }
+
+    .number-blue {
+        color: #2563eb;
+    }
+
+    .number-yellow {
+        color: #d97706;
+    }
+
+    .number-green {
+        color: #16a34a;
+    }
+
+    .number-red {
+        color: #dc2626;
+    }
+
+    .approval-container {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 20px;
+        color: #1e293b;
+    }
+
+    .approval-track {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 12px;
+    }
+
+    .approval-value {
+        height: 100%;
+        background: #16a34a;
+        border-radius: 10px;
+    }
+</style>
+
+<div class="school-page">
+
+    <div class="school-header">
+
+        <div>
+            <span class="form-eyebrow">
+                SEGUIMIENTO ACADÉMICO
+            </span>
+
+            <h1>Calificaciones</h1>
+
+            <p>
+                Captura evaluaciones por materia y consulta
+                los resultados de cada alumno.
+            </p>
+        </div>
+
+        {% if gestor_escolar %}
+
+            <a class="btn btn-outline-secondary"
+               href="{% url 'listarAlumnos' %}">
+                Consultar alumnos
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="evaluation-policy">
+
+        <strong>Criterio de evaluación actual</strong>
+
+        <span>
+            Escala 0–100 · Tres parciales con el mismo peso
+            · Aprobación desde {{ minima }}
+        </span>
+
+        <p>
+            Los parciales pendientes quedan en blanco.
+            El promedio aparece cuando los tres están completos.
+        </p>
+
+    </div>
+
+    <!-- Filtros originales -->
+
+    <form method="get"
+          class="school-filters"
+          role="search">
+
+        <div>
+
+            <label class="form-label" for="buscar-notas">
+                Buscar
+            </label>
+
+            <input class="form-control"
+                   id="buscar-notas"
+                   name="q"
+                   value="{{ q }}"
+                   placeholder="Alumno, matrícula o materia">
+
+        </div>
+
+        <div>
+
+            <label class="form-label" for="notas-periodo">
+                Periodo
+            </label>
+
+            <select class="form-select"
+                    id="notas-periodo"
+                    name="periodo">
+
+                <option value="">Todos</option>
+
+                {% for periodo in periodos %}
+
+                    <option value="{{ periodo.pk }}"
+                        {% if periodo_id == periodo.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+
+                        {{ periodo.nombre }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div>
+
+            <label class="form-label" for="notas-grupo">
+                Grupo
+            </label>
+
+            <select class="form-select"
+                    id="notas-grupo"
+                    name="grupo">
+
+                <option value="">Todos</option>
+
+                {% for grupo in grupos %}
+
+                    <option value="{{ grupo.pk }}"
+                        {% if grupo_id == grupo.pk|stringformat:'s' %}
+                            selected
+                        {% endif %}>
+
+                        {{ grupo.nombre }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+        <div>
+
+            <label class="form-label" for="notas-estado">
+                Inscripción
+            </label>
+
+            <select class="form-select"
+                    name="estado"
+                    id="notas-estado">
+
+                <option value="activa"
+                    {% if estado == 'activa' %}selected{% endif %}>
+                    Activa
+                </option>
+
+                <option value="cancelada"
+                    {% if estado == 'cancelada' %}selected{% endif %}>
+                    Cancelada
+                </option>
+
+                <option value=""
+                    {% if estado == '' %}selected{% endif %}>
+                    Todas
+                </option>
+
+            </select>
+
+        </div>
+
+        <button class="btn btn-primary" type="submit">
+            Filtrar
+        </button>
+
+        <a href="{% url 'homeCalificaciones' %}">
+            Limpiar
+        </a>
+
+    </form>
+
+    <!-- Nuevo resumen de evaluaciones -->
+
+    <div class="school-panel">
+
+        <h2>Resumen de evaluaciones</h2>
+
+        <p class="small text-muted">
+            Resultados académicos según los filtros seleccionados
+            y los permisos de acceso del usuario.
+        </p>
+
+        <div class="evaluation-summary">
+
+            <div class="summary-card summary-blue">
+
+                <div class="summary-label">
+                    Evaluaciones completas
+                </div>
+
+                <div class="summary-number number-blue">
+                    {{ resumen.completas }}
+                </div>
+
+            </div>
+
+            <div class="summary-card summary-yellow">
+
+                <div class="summary-label">
+                    Evaluaciones incompletas
+                </div>
+
+                <div class="summary-number number-yellow">
+                    {{ resumen.incompletas }}
+                </div>
+
+            </div>
+
+            <div class="summary-card summary-green">
+
+                <div class="summary-label">
+                    Aprobadas
+                </div>
+
+                <div class="summary-number number-green">
+                    {{ resumen.aprobadas }}
+                </div>
+
+            </div>
+
+            <div class="summary-card summary-red">
+
+                <div class="summary-label">
+                    No aprobadas
+                </div>
+
+                <div class="summary-number number-red">
+                    {{ resumen.no_aprobadas }}
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="approval-container">
+
+            <strong>Porcentaje de aprobación</strong>
+
+            {% if resumen.completas %}
+
+                <div class="summary-number number-green">
+                    {{ resumen.porcentaje_aprobacion }}%
+                </div>
+
+                <div class="approval-track">
+
+                    <div class="approval-value"
+                         style="width: {{ resumen.porcentaje_aprobacion|stringformat:'f' }}%;">
+                    </div>
+
+                </div>
+
+            {% else %}
+
+                <p class="small text-muted">
+                    No hay evaluaciones completas para calcular
+                    el porcentaje de aprobación.
+                </p>
+
+            {% endif %}
+
+            <p class="small text-muted mt-3">
+                Total de inscripciones activas:
+                {{ resumen.total }}
+            </p>
+
+            <p class="small text-muted">
+                Inscripciones canceladas en la consulta:
+                {{ resumen.canceladas }}
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Nuevo resumen por grupo -->
+
+    <div class="school-panel">
+
+        <h2>Resultados por grupo</h2>
+
+        <p class="small text-muted">
+            Consulta el avance académico de cada grupo.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+                        <th>Grupo</th>
+                        <th>Materia</th>
+                        <th>Activas</th>
+                        <th>Completas</th>
+                        <th>Incompletas</th>
+                        <th>Aprobadas</th>
+                        <th>No aprobadas</th>
+                        <th>Canceladas</th>
+                        <th>Aprobación</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for fila in resumen_grupos %}
+
+                        <tr>
+
+                            <td>
+                                <strong>
+                                    {{ fila.grupo.nombre }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ fila.grupo.materia.nombre }}
+                            </td>
+
+                            <td>
+                                {{ fila.resumen.total }}
+                            </td>
+
+                            <td class="number-blue">
+                                {{ fila.resumen.completas }}
+                            </td>
+
+                            <td class="number-yellow">
+                                {{ fila.resumen.incompletas }}
+                            </td>
+
+                            <td class="number-green">
+                                {{ fila.resumen.aprobadas }}
+                            </td>
+
+                            <td class="number-red">
+                                {{ fila.resumen.no_aprobadas }}
+                            </td>
+
+                            <td>
+                                {{ fila.resumen.canceladas }}
+                            </td>
+
+                            <td>
+
+                                {% if fila.resumen.completas %}
+
+                                    <strong>
+                                        {{ fila.resumen.porcentaje_aprobacion }}%
+                                    </strong>
+
+                                {% else %}
+
+                                    Sin evaluar
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="9"
+                                class="text-center py-4">
+
+                                No hay evaluaciones disponibles
+                                para los filtros seleccionados.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <!-- Tabla original de calificaciones -->
+
+    <div class="school-panel">
+
+        <h2>Listado de calificaciones</h2>
+
+        <p class="small text-muted">
+
+            {{ pagina.paginator.count }}
+
+            {% if pagina.paginator.count == 1 %}
+                inscripción
+            {% else %}
+                inscripciones
+            {% endif %}
+
+        </p>
+
+        {% include 'tablaCalificaciones.html' with registros=pagina mostrar_alumno=True %}
+
+        {% include 'paginacionEscolar.html' %}
+
+    </div>
+
+</div>
+
+{% endblock %}
