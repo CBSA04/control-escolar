@@ -47,3 +47,6 @@ Los módulos de horarios y tutorías están implementados; consulta HORARIOS_Y_T
 Los accesos por cinco roles ya están integrados. Consulta ENTREGA_INTEGRAL.txt.
 Las inscripciones se gestionan desde el módulo con sus validaciones; en el
 administrador de Django se consultan sin permitir cambios que omitan el proceso.
+
+APORTE
+Juan Pablo Tlilayátzi Hernández: alumnos, inscripciones e importación de datos.
